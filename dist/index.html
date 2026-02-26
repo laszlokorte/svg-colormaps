@@ -1,0 +1,167 @@
+<!doctype html>
+<html>
+    <head>
+        <meta charset="utf-8" />
+        <title>SVG Color Maps</title>
+    </head>
+    <body>
+        <h1>Color Maps via SVG Filter</h1>
+        <section>
+            <figure>
+                <div class="plot">
+                    <img class="plot-img" src="image.png" />
+                    <div class="gradient"></div>
+                </div>
+                <figcaption>Original</figcaption>
+            </figure>
+            <figure>
+                <div class="plot">
+                    <img
+                        class="plot-img"
+                        style="filter: url(#cmap-viridis)"
+                        src="image.png"
+                    />
+
+                    <div
+                        class="gradient"
+                        style="filter: url(#cmap-viridis)"
+                    ></div>
+                </div>
+                <figcaption>Viridis</figcaption>
+            </figure>
+            <figure>
+                <div class="plot">
+                    <img
+                        class="plot-img"
+                        style="filter: url(#cmap-hsv)"
+                        src="image.png"
+                    />
+
+                    <div class="gradient" style="filter: url(#cmap-hsv)"></div>
+                </div>
+                <figcaption>HSV</figcaption>
+            </figure>
+            <figure>
+                <div class="plot" id="plot">
+                    <img class="plot-img" src="image.png" />
+
+                    <div class="gradient"></div>
+                </div>
+                <figcaption>
+                    <label>
+                        <select id="customCMap">
+                            <option value="">Original</option>
+                        </select>
+                    </label>
+                </figcaption>
+            </figure>
+        </section>
+
+        <style>
+            body {
+                font-family: monospace;
+            }
+            section {
+                display: flex;
+                flex-direction: row;
+                flex-wrap: wrap;
+                gap: 2em;
+                justify-content: center;
+            }
+            .plot-img {
+                width: 100%;
+                aspect-ratio: 1;
+                image-rendering: pixelated;
+                min-width: 10em;
+            }
+            .plot {
+                grid-template-columns: auto auto;
+                display: grid;
+                align-items: stretch;
+                justify-items: stretch;
+                grid-auto-flow: column;
+                gap: 5px;
+            }
+            figure {
+                margin: 0;
+                background-color: #f0f0f0;
+                padding: 1em;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: space-between;
+                gap: 1ex;
+            }
+            .gradient {
+                width: 2ex;
+                align-self: stretch;
+                min-height: 2em;
+                height: 100%;
+                background: gray;
+                background-image: linear-gradient(180deg, white, black);
+                border: 1px solid #aaa;
+                box-sizing: border-box;
+            }
+            img {
+                border: 1px solid #aaa;
+            }
+            canvas {
+                display: block;
+            }
+            select {
+                font-family: monospace;
+                font-size: inherit;
+                appearance: none;
+                border: 1px solid gray;
+                border-radius: 6px;
+                align-self: stretch;
+                flex-grow: 1;
+                padding: 2px 1ex;
+                background-color: #111;
+                border-color: transparent;
+                color: #fff;
+                text-align: center;
+            }
+            select::picker-icon() {
+                content: "x";
+                color: "red";
+                appearance: base-select;
+            }
+            ::picker(select) {
+                border: none;
+                border-radius: 18px;
+            }
+            h1 {
+                text-align: center;
+            }
+            figcaption {
+                width: 100%;
+                align-self: stretch;
+                text-align: center;
+                display: flex;
+                flex-direction: column;
+                align-items: stretch;
+            }
+        </style>
+
+        <script src="colormaps.js" type="module"></script>
+        <script>
+            function cmapLoaded(mapNames) {
+                const select = window.customCMap;
+
+                select.addEventListener("input", (evt) => {
+                    const f = evt.currentTarget.value;
+                    window.plot.style.filter = `url(#cmap-${f})`;
+                    // select.style.filter = `url(#${f})`;
+                });
+                for (const n of mapNames) {
+                    const option = document.createElement("option");
+                    option.setAttribute("label", n);
+                    option.setAttribute("value", n);
+                    select.appendChild(option);
+                }
+                window.plot.style.filter = `url(#cmap-${select.value})`;
+            }
+        </script>
+    </body>
+</html>
