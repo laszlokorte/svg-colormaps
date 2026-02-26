@@ -6,226 +6,159 @@
     </head>
     <body>
         <h1>Color Maps via SVG Filter</h1>
-        <figure>
-            <img style="filter: url(#viridis)" src="image.png" />
+        <section>
+            <figure>
+                <div class="plot">
+                    <img class="plot-img" src="image.png" />
+                    <div class="gradient"></div>
+                </div>
+                <figcaption>Original</figcaption>
+            </figure>
+            <figure>
+                <div class="plot">
+                    <img
+                        class="plot-img"
+                        style="filter: url(#viridis)"
+                        src="image.png"
+                    />
 
-            <div class="gradient" style="filter: url(#viridis)"></div>
-        </figure>
-        <figure>
-            <img style="filter: url(#hsv)" src="image.png" />
+                    <div class="gradient" style="filter: url(#viridis)"></div>
+                </div>
+                <figcaption>Viridis</figcaption>
+            </figure>
+            <figure>
+                <div class="plot">
+                    <img
+                        class="plot-img"
+                        style="filter: url(#hsv)"
+                        src="image.png"
+                    />
 
-            <div class="gradient" style="filter: url(#hsv)"></div>
-        </figure>
+                    <div class="gradient" style="filter: url(#hsv)"></div>
+                </div>
+                <figcaption>HSV</figcaption>
+            </figure>
+            <figure>
+                <div class="plot" id="plot">
+                    <img class="plot-img" src="image.png" />
+
+                    <div class="gradient"></div>
+                </div>
+                <figcaption>
+                    <label>
+                        <select id="customCMap">
+                            <option value="">Original</option>
+                        </select>
+                    </label>
+                </figcaption>
+            </figure>
+        </section>
 
         <style>
             body {
                 font-family: monospace;
             }
-            img {
+            section {
+                display: flex;
+                flex-direction: row;
+                flex-wrap: wrap;
+                gap: 2em;
+                justify-content: center;
+            }
+            .plot-img {
                 width: 100%;
                 aspect-ratio: 1;
                 image-rendering: pixelated;
+                min-width: 10em;
             }
-            figure {
-                width: 20em;
+            .plot {
                 grid-template-columns: auto auto;
                 display: grid;
                 align-items: stretch;
                 justify-items: stretch;
                 grid-auto-flow: column;
                 gap: 5px;
-                margin: 1em;
+            }
+            figure {
+                margin: 0;
+                background-color: #f0f0f0;
+                padding: 1em;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: space-between;
+                gap: 1ex;
             }
             .gradient {
-                width: 1em;
+                width: 2ex;
                 align-self: stretch;
                 min-height: 2em;
                 height: 100%;
                 background: gray;
                 background-image: linear-gradient(180deg, white, black);
+                border: 1px solid #aaa;
+                box-sizing: border-box;
+            }
+            img {
+                border: 1px solid #aaa;
+            }
+            canvas {
+                display: block;
+            }
+            select {
+                font-family: monospace;
+                font-size: inherit;
+                appearance: none;
+                border: 1px solid gray;
+                border-radius: 6px;
+                align-self: stretch;
+                flex-grow: 1;
+                padding: 2px 1ex;
+                background-color: #111;
+                border-color: transparent;
+                color: #fff;
+                text-align: center;
+            }
+            select::picker-icon() {
+                content: "x";
+                color: "red";
+                appearance: base-select;
+            }
+            ::picker(select) {
+                border: none;
+                border-radius: 18px;
+            }
+            h1 {
+                text-align: center;
+            }
+            figcaption {
+                width: 100%;
+                align-self: stretch;
+                text-align: center;
+                display: flex;
+                flex-direction: column;
+                align-items: stretch;
             }
         </style>
 
+        <script src="colormaps.js"></script>
         <script>
-            const svgns = "http://www.w3.org/2000/svg";
-            const svg = document.createElementNS(svgns, "svg");
-            svg.setAttribute("width", "0");
-            svg.setAttribute("height", "0");
+            function cmapLoaded(mapNames) {
+                const select = window.customCMap;
 
-            const defs = document.createElementNS(svgns, "defs");
-            svg.appendChild(defs);
-
-            {
-                const VIRIDIS_STOPS = [
-                    [0.267004, 0.004874, 0.329415],
-                    [0.282327, 0.094955, 0.417331],
-                    [0.253935, 0.265254, 0.529983],
-                    [0.163625, 0.471133, 0.558148],
-                    [0.134692, 0.658636, 0.517649],
-                    [0.477504, 0.821444, 0.318195],
-                    [0.993248, 0.906157, 0.143936],
-                ];
-
-                function lerp(a, b, t) {
-                    return a + (b - a) * t;
+                select.addEventListener("input", (evt) => {
+                    const f = evt.currentTarget.value;
+                    window.plot.style.filter = `url(#${f})`;
+                    // select.style.filter = `url(#${f})`;
+                });
+                for (const n of mapNames) {
+                    const option = document.createElement("option");
+                    option.setAttribute("label", n);
+                    option.setAttribute("value", n);
+                    select.appendChild(option);
                 }
-
-                function sampleViridis(t) {
-                    const scaled = t * (VIRIDIS_STOPS.length - 1);
-                    const i = Math.floor(scaled);
-                    const f = scaled - i;
-
-                    if (i >= VIRIDIS_STOPS.length - 1) {
-                        return VIRIDIS_STOPS[VIRIDIS_STOPS.length - 1];
-                    }
-
-                    const a = VIRIDIS_STOPS[i];
-                    const b = VIRIDIS_STOPS[i + 1];
-
-                    return [
-                        lerp(a[0], b[0], f),
-                        lerp(a[1], b[1], f),
-                        lerp(a[2], b[2], f),
-                    ];
-                }
-
-                const n = 256;
-                const r = [];
-                const g = [];
-                const b = [];
-
-                for (let i = 0; i < n; i++) {
-                    const t = i / (n - 1);
-                    const [R, G, B] = sampleViridis(t);
-                    r.push(R.toFixed(6));
-                    g.push(G.toFixed(6));
-                    b.push(B.toFixed(6));
-                }
-
-                const rTable = r.join(" ");
-                const gTable = g.join(" ");
-                const bTable = b.join(" ");
-                const filter = document.createElementNS(svgns, "filter");
-                filter.setAttribute("id", "viridis");
-                filter.setAttribute("color-interpolation-filters", "sRGB");
-                defs.appendChild(filter);
-
-                const feComponentTransfer = document.createElementNS(
-                    svgns,
-                    "feComponentTransfer",
-                );
-                filter.appendChild(feComponentTransfer);
-
-                const feFuncR = document.createElementNS(svgns, "feFuncR");
-                feFuncR.setAttribute("type", "table");
-                feFuncR.setAttribute("tableValues", rTable);
-                feComponentTransfer.appendChild(feFuncR);
-
-                const feFuncG = document.createElementNS(svgns, "feFuncG");
-                feFuncG.setAttribute("type", "table");
-                feFuncG.setAttribute("tableValues", gTable);
-                feComponentTransfer.appendChild(feFuncG);
-
-                const feFuncB = document.createElementNS(svgns, "feFuncB");
-                feFuncB.setAttribute("type", "table");
-                feFuncB.setAttribute("tableValues", bTable);
-                feComponentTransfer.appendChild(feFuncB);
+                window.plot.style.filter = `url(#${select.value})`;
             }
-
-            {
-                function hsvToRgb(h, s, v) {
-                    let r = 0,
-                        g = 0,
-                        b = 0;
-
-                    const i = Math.floor(h * 6);
-                    const f = h * 6 - i;
-                    const p = v * (1 - s);
-                    const q = v * (1 - f * s);
-                    const t = v * (1 - (1 - f) * s);
-
-                    switch (i % 6) {
-                        case 0:
-                            r = v;
-                            g = t;
-                            b = p;
-                            break;
-                        case 1:
-                            r = q;
-                            g = v;
-                            b = p;
-                            break;
-                        case 2:
-                            r = p;
-                            g = v;
-                            b = t;
-                            break;
-                        case 3:
-                            r = p;
-                            g = q;
-                            b = v;
-                            break;
-                        case 4:
-                            r = t;
-                            g = p;
-                            b = v;
-                            break;
-                        case 5:
-                            r = v;
-                            g = p;
-                            b = q;
-                            break;
-                    }
-
-                    return [r, g, b];
-                }
-
-                const n = 256;
-                const r = [];
-                const g = [];
-                const b = [];
-
-                for (let i = 0; i < n; i++) {
-                    const h = ((i + n / 2) % n) / (n - 1); // 0 → 1  (0° → 360°)
-                    const [R, G, B] = hsvToRgb(h, 1, 1);
-
-                    r.push(R.toFixed(6));
-                    g.push(G.toFixed(6));
-                    b.push(B.toFixed(6));
-                }
-
-                const rTable = r.join(" ");
-                const gTable = g.join(" ");
-                const bTable = b.join(" ");
-
-                const filter = document.createElementNS(svgns, "filter");
-                filter.setAttribute("id", "hsv");
-                filter.setAttribute("color-interpolation-filters", "sRGB");
-                defs.appendChild(filter);
-
-                const feComponentTransfer = document.createElementNS(
-                    svgns,
-                    "feComponentTransfer",
-                );
-                filter.appendChild(feComponentTransfer);
-
-                const feFuncR = document.createElementNS(svgns, "feFuncR");
-                feFuncR.setAttribute("type", "table");
-                feFuncR.setAttribute("tableValues", rTable);
-                feComponentTransfer.appendChild(feFuncR);
-
-                const feFuncG = document.createElementNS(svgns, "feFuncG");
-                feFuncG.setAttribute("type", "table");
-                feFuncG.setAttribute("tableValues", gTable);
-                feComponentTransfer.appendChild(feFuncG);
-
-                const feFuncB = document.createElementNS(svgns, "feFuncB");
-                feFuncB.setAttribute("type", "table");
-                feFuncB.setAttribute("tableValues", bTable);
-                feComponentTransfer.appendChild(feFuncB);
-            }
-
-            document.body.appendChild(svg);
         </script>
     </body>
 </html>

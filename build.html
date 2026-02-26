@@ -1,0 +1,109 @@
+<!doctype html>
+<html>
+    <head>
+        <meta charset="utf-8" />
+        <title>Colormaps</title>
+    </head>
+    <body>
+        <div id="colorMap"></div>
+        <pre id="colorNames"></pre>
+        <script>
+            {
+                fetch("./data/names.json").then((r) =>
+                    r.json().then((maps) => {
+                        const sh = 1;
+                        const canvas = document.createElement("canvas");
+                        canvas.width = 256;
+                        canvas.height = 86 * sh;
+                        window.colorMap.appendChild(canvas);
+                        const ctx = canvas.getContext("2d");
+                        let i = 0;
+                        for (const [map, names] of Object.entries(maps)) {
+                            const img = document.createElement("img");
+                            img.src = "./data/" + map;
+                            img.onload = (evt) => {
+                                const h = 2;
+                                const start = i;
+                                const indent = 128;
+                                for (
+                                    let r = 36;
+                                    r < evt.currentTarget.height - 15;
+                                    r += 25
+                                ) {
+                                    ctx.drawImage(
+                                        img,
+                                        indent,
+                                        r,
+                                        img.width - indent,
+                                        sh,
+                                        0,
+                                        sh * i,
+                                        canvas.width,
+                                        sh,
+                                    );
+
+                                    i++;
+                                }
+                                let j = i;
+                                for (const n of names) {
+                                    window.colorNames.appendChild(
+                                        document.createTextNode(n + "\n"),
+                                    );
+                                    continue;
+                                    j--;
+                                    const filter = document.createElementNS(
+                                        svgns,
+                                        "filter",
+                                    );
+                                    filter.setAttribute("id", n);
+                                    filter.setAttribute(
+                                        "color-interpolation-filters",
+                                        "sRGB",
+                                    );
+                                    defs.appendChild(filter);
+
+                                    const feComponentTransfer =
+                                        document.createElementNS(
+                                            svgns,
+                                            "feComponentTransfer",
+                                        );
+                                    filter.appendChild(feComponentTransfer);
+                                    const data = ctx.getImageData(
+                                        j,
+                                        0,
+                                        canvas.width,
+                                        1,
+                                    ).data;
+
+                                    const r = [],
+                                        g = [],
+                                        b = [];
+
+                                    for (let i = 0; i < canvas.width; i++) {
+                                        r.push((data[i * 4] / 255).toFixed(6));
+                                        g.push(
+                                            (data[i * 4 + 1] / 255).toFixed(6),
+                                        );
+                                        b.push(
+                                            (data[i * 4 + 2] / 255).toFixed(6),
+                                        );
+                                    }
+                                    for (const c of ["R", "G", "B"]) {
+                                        const feFunc = document.createElementNS(
+                                            svgns,
+                                            "feFunc" + c,
+                                        );
+                                        feFunc.setAttribute("type", "table");
+                                        feFunc.setAttribute("tableValues", "");
+                                        feComponentTransfer.appendChild(feFunc);
+                                    }
+                                }
+                                //document.body.appendChild(img);
+                            };
+                        }
+                    }),
+                );
+            }
+        </script>
+    </body>
+</html>
