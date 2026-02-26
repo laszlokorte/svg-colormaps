@@ -3,9 +3,20 @@
     <head>
         <meta charset="utf-8" />
         <title>Colormaps</title>
+        <style>
+            canvas {
+                border: 1px solid red;
+                image-rendering: pixelated;
+            }
+            pre {
+                white-space: wrap;
+                word-break: break-all;
+            }
+        </style>
     </head>
     <body>
         <div id="colorMap"></div>
+        <pre id="colorMapEncoded"></pre>
         <pre id="colorNames"></pre>
         <script>
             {
@@ -18,6 +29,9 @@
                         window.colorMap.appendChild(canvas);
                         const ctx = canvas.getContext("2d");
                         let i = 0;
+                        const orderedNames = [];
+
+                        let waiting = Object.entries(maps).length;
                         for (const [map, names] of Object.entries(maps)) {
                             const img = document.createElement("img");
                             img.src = "./data/" + map;
@@ -25,6 +39,7 @@
                                 const h = 2;
                                 const start = i;
                                 const indent = 128;
+                                const rightSpace = 6;
                                 for (
                                     let r = 36;
                                     r < evt.currentTarget.height - 15;
@@ -34,7 +49,7 @@
                                         img,
                                         indent,
                                         r,
-                                        img.width - indent,
+                                        img.width - indent - rightSpace,
                                         sh,
                                         0,
                                         sh * i,
@@ -45,10 +60,9 @@
                                     i++;
                                 }
                                 let j = i;
+
                                 for (const n of names) {
-                                    window.colorNames.appendChild(
-                                        document.createTextNode(n + "\n"),
-                                    );
+                                    orderedNames.push(n);
                                     continue;
                                     j--;
                                     const filter = document.createElementNS(
@@ -99,6 +113,22 @@
                                     }
                                 }
                                 //document.body.appendChild(img);
+                                if (!--waiting) {
+                                    window.colorNames.appendChild(
+                                        document.createTextNode(
+                                            JSON.stringify(
+                                                orderedNames,
+                                                false,
+                                                "  ",
+                                            ),
+                                        ),
+                                    );
+                                    window.colorMapEncoded.appendChild(
+                                        document.createTextNode(
+                                            canvas.toDataURL(),
+                                        ),
+                                    );
+                                }
                             };
                         }
                     }),

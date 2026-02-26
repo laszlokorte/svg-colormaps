@@ -18,11 +18,14 @@
                 <div class="plot">
                     <img
                         class="plot-img"
-                        style="filter: url(#viridis)"
+                        style="filter: url(#cmap-viridis)"
                         src="image.png"
                     />
 
-                    <div class="gradient" style="filter: url(#viridis)"></div>
+                    <div
+                        class="gradient"
+                        style="filter: url(#cmap-viridis)"
+                    ></div>
                 </div>
                 <figcaption>Viridis</figcaption>
             </figure>
@@ -30,11 +33,11 @@
                 <div class="plot">
                     <img
                         class="plot-img"
-                        style="filter: url(#hsv)"
+                        style="filter: url(#cmap-hsv)"
                         src="image.png"
                     />
 
-                    <div class="gradient" style="filter: url(#hsv)"></div>
+                    <div class="gradient" style="filter: url(#cmap-hsv)"></div>
                 </div>
                 <figcaption>HSV</figcaption>
             </figure>
@@ -141,14 +144,14 @@
             }
         </style>
 
-        <script src="colormaps.js"></script>
+        <script src="colormaps.js" type="module"></script>
         <script>
             function cmapLoaded(mapNames) {
                 const select = window.customCMap;
 
                 select.addEventListener("input", (evt) => {
                     const f = evt.currentTarget.value;
-                    window.plot.style.filter = `url(#${f})`;
+                    window.plot.style.filter = `url(#cmap-${f})`;
                     // select.style.filter = `url(#${f})`;
                 });
                 for (const n of mapNames) {
@@ -157,7 +160,7 @@
                     option.setAttribute("value", n);
                     select.appendChild(option);
                 }
-                window.plot.style.filter = `url(#${select.value})`;
+                window.plot.style.filter = `url(#cmap-${select.value})`;
             }
         </script>
     </body>
